@@ -1,0 +1,1 @@
+//api 宣告(ex:create, join)
