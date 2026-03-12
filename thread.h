@@ -1,7 +1,9 @@
 //thread create所需的data
 //ex: thread state, TCB
 
-#ifndef THREAD_H
+// 編譯完成後認定為QUEUE_H
+// 若看到QUEUE_H則不會重複編譯
+#ifndef THREAD_H 
 #define THREAD_H
 #include <ucontext.h>
 
