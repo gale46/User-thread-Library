@@ -5,7 +5,13 @@
             "type": "cppbuild",
             "label": "build-c",
             "command": "/usr/bin/gcc",
-            "args": ["-g", "${file}", "-o", "${fileDirname}/${fileBasenameNoExtension}"],
+            "args": [
+                "-g",
+                "${fileDirname}/thread.c",
+                "${fileDirname}/queue.c",
+                "-o",
+                "${fileDirname}/${fileBasenameNoExtension}"
+            ],
             "group": "build"
         }
     ]

@@ -1,8 +1,10 @@
 //thread運作(scheduler,context switch)
 #include "thread.h"
+#include "queue.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdio.h>
+
 
 //建立thread 最大值
 #define MAX_THREAD 10
@@ -12,9 +14,7 @@ int current_thread = 0;
 int thread_count = 0;
 
 //使用queue實現RR scheduling
-// |-------------------------------|
-// |                               |
-// |-------------------------------|
+static queue *ready_queue;
 
 
 // 初始化環境（建立 Main Thread）
@@ -26,7 +26,10 @@ void thread_init(){
         perror("malloc failed");
         exit(1);
     }
+    //分配thread id
     main_t->id = thread_count;
+    //create ready queue
+    ready_queue = queue_create(MAX_THREAD);
     main_t->status = RUNNING;
     main_t->stack = NULL;
     getcontext(&main_t->context);
@@ -40,7 +43,7 @@ void thread_init(){
     printf("Status: %s\n", (main_t->status == RUNNING) ? "RUNNING" : "READY");
     printf("Context: Saved Successfully\n");
     printf("------------------------------------\n");
-}     
+}   
 // PCB共用data的情況下，需要共用Code data確保每個獨立thread運作         
 int thread_create(void (*f)(void)){
     //step1 建立TCB 分配mem
@@ -52,6 +55,8 @@ int thread_create(void (*f)(void)){
 
     //step 2設定 id, status, update thread arr
     new_t->id = thread_count;
+    //並把id放入ready queue
+    queue_push(ready_queue, new_t->id);
     new_t->status = READY;
     threads[thread_count] = new_t;
     thread_count++;
@@ -69,18 +74,42 @@ int thread_create(void (*f)(void)){
 //cpu scheduling
 //進行context switch
 void thread_yield(){
+    if(queue_is_empty(ready_queue)){
+        return;
+    }
     //紀錄context switch前運行的thread
     int prev_thread = current_thread;
-    //決定下一個thread(RR scheduling)
+    //更改狀態
+    threads[prev_thread]->status = READY;
+    //放到queue tail
+    queue_push(ready_queue, prev_thread);
 
     //下一個thread的data更新上來
+    current_thread = queue_pop(ready_queue);
+    threads[current_thread]->status = RUNNING;
+    printf("scheduler切換 : thread %d -> thread: %d", prev_thread, current_thread);
     //swap
-    //把舊的load回來
+    swapcontext(&(threads[prev_thread]->context), (&(threads[current_thread]->context)));
 
 }              
-void thread_terminate();               // 結束執行緒
+// void thread_terminate();               // 結束執行緒
+void task() {
+    for(int i = 0; i < 3; i++) {
+        printf("Thread %d is running...\n", current_thread);
+        thread_yield(); // 自願放棄 CPU
+    }
+}
 
 int main() {
     thread_init();
+    thread_create(task);
+    thread_create(task);
+
+    // 只要 Queue 裡面還有人，Main 就一直讓位給別人跑
+    while (!queue_is_empty(ready_queue)) {
+        thread_yield();
+    }
+
+   
     return 0;
 }
