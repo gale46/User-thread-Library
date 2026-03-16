@@ -16,6 +16,6 @@ void queue_push(queue *q, int thread_id);
 int queue_pop(queue *q);
 bool queue_is_empty(queue *q);
 bool queue_is_full(queue *q);
-int queue_print(queue *q);
+void queue_print(queue *q);
 
 #endif

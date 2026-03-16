@@ -48,7 +48,7 @@ bool queue_is_full(queue *q){
     }
     return false;
 }
-int queue_print(queue *q){
+void queue_print(queue *q){
     for(int i = 0;i < q->capacity;i++){
         printf("print->queue:%d\n", q->elements[i]);
     }

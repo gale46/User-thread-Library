@@ -93,23 +93,3 @@ void thread_yield(){
 
 }              
 // void thread_terminate();               // 結束執行緒
-void task() {
-    for(int i = 0; i < 3; i++) {
-        printf("Thread %d is running...\n", current_thread);
-        thread_yield(); // 自願放棄 CPU
-    }
-}
-
-int main() {
-    thread_init();
-    thread_create(task);
-    thread_create(task);
-
-    // 只要 Queue 裡面還有人，Main 就一直讓位給別人跑
-    while (!queue_is_empty(ready_queue)) {
-        thread_yield();
-    }
-
-   
-    return 0;
-}
